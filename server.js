@@ -9,9 +9,7 @@ const jwt = require("jsonwebtoken");
 const app = express();
 app.use(express.json());
 
-app.use(cors({
-  
-}));
+app.use(cors({}));
 
 // MongoDB Connect
 mongoose.connect(process.env.MONGO_URI, {
@@ -25,7 +23,16 @@ const User = mongoose.model("User", {
   name: String,
   email: { type: String, unique: true },
   password: String,
-  phone: String
+  phone: String,
+  skills: [String],        // added skills to user model
+  github: String,          // added github to user model
+  projects: [              // added projects to user model
+    {
+      title: String,
+      description: String,
+      link: String
+    }
+  ]
 });
 
 // Register
@@ -65,8 +72,14 @@ app.post("/login", async (req, res) => {
   }
 });
 
-// Profile
 // Profile Save / Update
+app.post("/profile", async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
+    if (!token) return res.status(401).json({ error: "No token provided" });
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const { name, skills, github, projects } = req.body;
 
     // Skills ko array me convert karna
     const skillsArray = typeof skills === "string" 
